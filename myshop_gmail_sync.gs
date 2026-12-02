@@ -1,6 +1,6 @@
 /**
  * MyShop — Google Apps Script pro automatickou synchronizaci objednávek z Gmailu
- * a kontrolu reálných cen u hlídače do Firebase Realtime Database.
+ * do Firebase Realtime Database.
  */
 const FIREBASE_DB_URL = 'https://myshop-0c93c2969b22aecd-default-rtdb.europe-west1.firebasedatabase.app';
 const FIREBASE_PATH = 'myshop';
@@ -28,8 +28,8 @@ function syncOrdersFromGmail() {
     const pinMatch = body.match(/(?:PIN|kód pro vyzvednutí|heslo k boxu)[^0-9]{0,12}([0-9]{4,8})/i);
     const pin = pinMatch ? pinMatch[1] : '';
 
-    const priceMatch = body.match(/([0-9]{1,3}(?:[\s ][0-9]{3})*|[0-9]+)(?:[,.][0-9]{2})?\s*(?:Kč|CZK)/i);
-    const price = priceMatch ? Number(priceMatch[1].replace(/[\s ]/g, '')) : 0;
+    const priceMatch = body.match(/([0-9]{1,3}(?:[\s\u00a0][0-9]{3})*|[0-9]+)(?:[,.][0-9]{2})?\s*(?:Kč|CZK)/i);
+    const price = priceMatch ? Number(priceMatch[1].replace(/[\s\u00a0]/g, '')) : 0;
 
     let status = 1;
     if (/vyzvednuto|doručeno/i.test(subject + ' ' + body)) status = 5;

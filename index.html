@@ -406,20 +406,20 @@
     <div class="topbar-actions">
       <span class="pill-status" id="syncStatusPill"><span class="dot"></span><span id="syncStatusText">Lokální režim</span></span>
       <span class="pill-status" id="cnbPill" title="Kurz ČNB">EUR: — | USD: —</span>
-      <button class="btn btn-sm" onclick="syncNow()" title="Stáhnout čerstvá data z Firebase">↻ Obnovit</button>
-      <button class="btn btn-sm" onclick="openModal('settingsModal')">⚙ Firebase &amp; Záloha</button>
-      <button class="btn btn-sm" onclick="toggleTheme()" id="themeBtn">🌙</button>
-      <button class="btn btn-primary btn-sm" onclick="openOrderModal()">+ Objednávka</button>
+      <button type="button" class="btn btn-sm" onclick="syncNow()" title="Stáhnout čerstvá data z Firebase">↻ Obnovit</button>
+      <button type="button" class="btn btn-sm" onclick="openModal('settingsModal')">⚙ Firebase &amp; Záloha</button>
+      <button type="button" class="btn btn-sm" onclick="toggleTheme()" id="themeBtn">🌙</button>
+      <button type="button" class="btn btn-primary btn-sm" onclick="openOrderModal()">+ Objednávka</button>
     </div>
   </header>
 
   <nav class="nav-tabs">
-    <button class="nav-btn active" data-view="dashboard" onclick="switchView('dashboard')">Přehled</button>
-    <button class="nav-btn" data-view="orders" onclick="switchView('orders')">Zásilky (<span id="navOrdersCount">0</span>)</button>
-    <button class="nav-btn" data-view="watchdog" onclick="switchView('watchdog')">Hlídač cen (<span id="navWatchCount">0</span>)</button>
-    <button class="nav-btn" data-view="warranties" onclick="switchView('warranties')">Záruky &amp; Vrácení (<span id="navWarrantyCount">0</span>)</button>
-    <button class="nav-btn" data-view="shopping" onclick="switchView('shopping')">Nákupní seznam (<span id="navShopCount">0</span>)</button>
-    <button class="nav-btn" data-view="analytics" onclick="switchView('analytics')">Analytika</button>
+    <button type="button" class="nav-btn active" data-view="dashboard" onclick="switchView('dashboard')">Přehled</button>
+    <button type="button" class="nav-btn" data-view="orders" onclick="switchView('orders')">Zásilky (<span id="navOrdersCount">0</span>)</button>
+    <button type="button" class="nav-btn" data-view="watchdog" onclick="switchView('watchdog')">Hlídač cen (<span id="navWatchCount">0</span>)</button>
+    <button type="button" class="nav-btn" data-view="warranties" onclick="switchView('warranties')">Záruky &amp; Vrácení (<span id="navWarrantyCount">0</span>)</button>
+    <button type="button" class="nav-btn" data-view="shopping" onclick="switchView('shopping')">Nákupní seznam (<span id="navShopCount">0</span>)</button>
+    <button type="button" class="nav-btn" data-view="analytics" onclick="switchView('analytics')">Analytika</button>
   </nav>
 
   <main class="container">
@@ -450,13 +450,13 @@
 
       <div class="section-head">
         <h2 class="section-title">Aktivní zásilky a čekající objednávky</h2>
-        <button class="btn btn-sm" onclick="switchView('orders')">Zobrazit všechny →</button>
+        <button type="button" class="btn btn-sm" onclick="switchView('orders')">Zobrazit všechny →</button>
       </div>
       <div id="dashboardActiveList" class="grid-cards" style="margin-bottom:24px;"></div>
 
       <div class="section-head">
         <h2 class="section-title">Sledované ceny (Hlídač)</h2>
-        <button class="btn btn-primary btn-sm" onclick="openWatchdogModal()">+ Přidat do hlídače</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openWatchdogModal()">+ Přidat do hlídače</button>
       </div>
       <div id="dashboardWatchList" class="grid-cards"></div>
     </section>
@@ -465,7 +465,7 @@
     <section id="view-orders" class="view">
       <div class="section-head">
         <h2 class="section-title">Všechny objednávky a zásilky</h2>
-        <button class="btn btn-primary btn-sm" onclick="openOrderModal()">+ Nová objednávka</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openOrderModal()">+ Nová objednávka</button>
       </div>
       <div class="filters-bar">
         <input type="text" id="orderSearch" placeholder="Hledat produkt, obchod, číslo zásilky..." oninput="renderAll()" />
@@ -487,7 +487,7 @@
     <section id="view-watchdog" class="view">
       <div class="section-head">
         <h2 class="section-title">Hlídač cen (pouze reálná data)</h2>
-        <button class="btn btn-primary btn-sm" onclick="openWatchdogModal()">+ Přidat produkt</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openWatchdogModal()">+ Přidat produkt</button>
       </div>
       <div id="watchdogList" class="grid-cards"></div>
     </section>
@@ -552,7 +552,7 @@
     <div class="modal">
       <div class="modal-head">
         <h3 id="orderModalTitle">Nová objednávka</h3>
-        <button class="btn btn-sm" onclick="closeModal('orderModal')">✕</button>
+        <button type="button" class="btn btn-sm" onclick="closeModal('orderModal')">✕</button>
       </div>
       <form onsubmit="saveOrder(event)" class="form-grid">
         <input type="hidden" id="oId" />
@@ -650,7 +650,7 @@
     <div class="modal">
       <div class="modal-head">
         <h3 id="watchModalTitle">Přidat do hlídače cen</h3>
-        <button class="btn btn-sm" onclick="closeModal('watchdogModal')">✕</button>
+        <button type="button" class="btn btn-sm" onclick="closeModal('watchdogModal')">✕</button>
       </div>
       <form onsubmit="saveWatchdog(event)" class="form-grid">
         <input type="hidden" id="wId" />
@@ -695,7 +695,7 @@
     <div class="modal">
       <div class="modal-head">
         <h3>Firebase Synchronizace &amp; Záloha</h3>
-        <button class="btn btn-sm" onclick="closeModal('settingsModal')">✕</button>
+        <button type="button" class="btn btn-sm" onclick="closeModal('settingsModal')">✕</button>
       </div>
       <div class="form-grid">
         <div class="field form-full">
@@ -784,7 +784,6 @@
           };
         }
       } catch (e) {}
-      // Čistý prázdný stav — žádná vymyšlená data
       return { orders: [], watchdogs: [], shopping: [] };
     }
 
@@ -853,8 +852,7 @@
         const res = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent('https://www.cnb.cz/cs/financni-trhy/devizovy-trh/kurzy-devizoveho-trhu/kurzy-devizoveho-trhu/denni_kurz.txt'));
         if (!res.ok) throw new Error('CNB fetch failed');
         const txt = await res.text();
-        const lines = txt.split('
-');
+        const lines = txt.split(/\r?\n/);
         for (const line of lines) {
           const parts = line.split('|');
           if (parts.length >= 5) {
@@ -1217,8 +1215,7 @@
         `DESCRIPTION:Objednávka ${o.orderNumber || o.id}, vyzvednuto ${o.deliveredDate}`,
         'END:VEVENT',
         'END:VCALENDAR'
-      ].join('
-');
+      ].join('\r\n');
       const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -1273,10 +1270,10 @@
           ` : ''}
 
           <div class="card-actions">
-            ${o.status !== 5 ? `<button class="btn btn-success btn-sm" onclick="markPickedUp('${o.id}')">✓ Vyzvednuto</button>` : ''}
+            ${o.status !== 5 ? `<button type="button" class="btn btn-success btn-sm" onclick="markPickedUp('${o.id}')">✓ Vyzvednuto</button>` : ''}
             ${trackLink ? `<a class="btn btn-sm" href="${trackLink}" target="_blank" rel="noopener">Sledovat / Detail ↗</a>` : ''}
-            <button class="btn btn-sm" onclick="openOrderModal('${o.id}')">Upravit</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">Smazat</button>
+            <button type="button" class="btn btn-sm" onclick="openOrderModal('${o.id}')">Upravit</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">Smazat</button>
           </div>
         </article>
       `;
@@ -1311,8 +1308,8 @@
 
           <div class="card-actions">
             ${w.url ? `<a class="btn btn-primary btn-sm" href="${w.url}" target="_blank" rel="noopener">Otevřít obchod ↗</a>` : ''}
-            <button class="btn btn-sm" onclick="openWatchdogModal('${w.id}')">Upravit cenu</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteWatchdog('${w.id}')">Odebrat</button>
+            <button type="button" class="btn btn-sm" onclick="openWatchdogModal('${w.id}')">Upravit cenu</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteWatchdog('${w.id}')">Odebrat</button>
           </div>
         </article>
       `;
@@ -1329,7 +1326,6 @@
       document.getElementById('navWarrantyCount').textContent = deliveredOrders.length;
       document.getElementById('navShopCount').textContent = state.shopping.filter(s => !s.done).length;
 
-      // KPIs
       document.getElementById('kpiActive').textContent = activeOrders.length;
       document.getElementById('kpiReadySub').textContent = `${readyCount} připraveno k vyzvednutí`;
       document.getElementById('kpiDelivered').textContent = deliveredOrders.length;
@@ -1348,23 +1344,20 @@
       document.getElementById('kpiSpendYear').textContent = formatCzk(yearSpend);
       document.getElementById('kpiSpendMonth').textContent = `Tento měsíc: ${formatCzk(monthSpend)}`;
 
-      // Dashboard lists
       document.getElementById('dashboardActiveList').innerHTML = activeOrders.length
         ? activeOrders.map(renderOrderCard).join('')
-        : `<div class="empty-box" style="grid-column:1/-1;"><h3>Žádné aktivní zásilky</h3><p>Přidejte objednávku ručně nebo připojte svůj Firebase / Gmail skript pro automatické načítání.</p><button class="btn btn-primary btn-sm" onclick="openOrderModal()">+ Přidat první objednávku</button></div>`;
+        : `<div class="empty-box" style="grid-column:1/-1;"><h3>Žádné aktivní zásilky</h3><p>Přidejte objednávku ručně nebo připojte svůj Firebase / Gmail skript pro automatické načítání.</p><button type="button" class="btn btn-primary btn-sm" onclick="openOrderModal()">+ Přidat první objednávku</button></div>`;
 
       document.getElementById('dashboardWatchList').innerHTML = state.watchdogs.length
         ? state.watchdogs.map(renderWatchdogCard).join('')
-        : `<div class="empty-box" style="grid-column:1/-1;"><h3>Hlídač cen je prázdný</h3><p>Přidejte reálný produkt s odkazem a aktuální cenou, kterou chcete hlídat.</p><button class="btn btn-primary btn-sm" onclick="openWatchdogModal()">+ Přidat produkt</button></div>`;
+        : `<div class="empty-box" style="grid-column:1/-1;"><h3>Hlídač cen je prázdný</h3><p>Přidejte reálný produkt s odkazem a aktuální cenou, kterou chcete hlídat.</p><button type="button" class="btn btn-primary btn-sm" onclick="openWatchdogModal()">+ Přidat produkt</button></div>`;
 
-      // Store filter options
       const storeSel = document.getElementById('orderStoreFilter');
       const prevStore = storeSel.value;
       const stores = [...new Set(state.orders.map(o => o.store).filter(Boolean))].sort();
       storeSel.innerHTML = `<option value="all">Všechny obchody</option>` + stores.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
       if (stores.includes(prevStore)) storeSel.value = prevStore;
 
-      // Orders view
       const q = (document.getElementById('orderSearch').value || '').toLowerCase();
       const stFilter = document.getElementById('orderStatusFilter').value;
       const strFilter = storeSel.value;
@@ -1381,12 +1374,10 @@
         ? filteredOrders.map(renderOrderCard).join('')
         : `<div class="empty-box" style="grid-column:1/-1;"><h3>Žádné objednávky neodpovídají filtru</h3></div>`;
 
-      // Watchdog view
       document.getElementById('watchdogList').innerHTML = state.watchdogs.length
         ? state.watchdogs.map(renderWatchdogCard).join('')
         : `<div class="empty-box" style="grid-column:1/-1;"><h3>Zatím nesledujete žádné ceny</h3><p>Klikněte na „+ Přidat produkt“ a vložte reálnou cenu a URL z e-shopu.</p></div>`;
 
-      // Warranties view
       document.getElementById('warrantiesList').innerHTML = deliveredOrders.length
         ? deliveredOrders.map(o => {
             const deliv = o.deliveredDate || o.orderDate || today;
@@ -1412,15 +1403,14 @@
                     : `<span class="badge badge-danger">Po záruce (${warEnd})</span>`}
                 </div>
                 <div class="card-actions">
-                  <button class="btn btn-sm" onclick="downloadWarrantyIcs('${o.id}')">📅 Připomínka do kalendáře (.ics)</button>
-                  <button class="btn btn-sm" onclick="openOrderModal('${o.id}')">Upravit</button>
+                  <button type="button" class="btn btn-sm" onclick="downloadWarrantyIcs('${o.id}')">📅 Připomínka do kalendáře (.ics)</button>
+                  <button type="button" class="btn btn-sm" onclick="openOrderModal('${o.id}')">Upravit</button>
                 </div>
               </article>
             `;
           }).join('')
         : `<div class="empty-box" style="grid-column:1/-1;"><h3>Žádné vyzvednuté položky v záruce</h3><p>Jakmile zásilku označíte jako „Vyzvednuto“, automaticky se zde spustí odpočet 14 dnů na vrácení i 24měsíční záruky.</p></div>`;
 
-      // Shopping list
       document.getElementById('shoppingList').innerHTML = state.shopping.length
         ? state.shopping.map(s => `
             <article class="item-card" style="opacity:${s.done ? '0.6' : '1'};">
@@ -1433,8 +1423,8 @@
               </div>
               ${s.store ? `<div class="item-meta">Obchod: ${escapeHtml(s.store)}</div>` : ''}
               <div class="card-actions">
-                <button class="btn btn-primary btn-sm" onclick="convertShoppingToOrder('${s.id}')">→ Převést na objednávku</button>
-                <button class="btn btn-danger btn-sm" onclick="deleteShopping('${s.id}')">Smazat</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="convertShoppingToOrder('${s.id}')">→ Převést na objednávku</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteShopping('${s.id}')">Smazat</button>
               </div>
             </article>
           `).join('')
@@ -1529,7 +1519,6 @@
       }[m]));
     }
 
-    // Init
     (function init() {
       const savedTheme = localStorage.getItem('myshop_theme');
       if (savedTheme) {
