@@ -2,7 +2,7 @@
  * MyShop — Google Apps Script pro automatickou synchronizaci objednávek z Gmailu
  * do Firebase Realtime Database.
  */
-const FIREBASE_DB_URL = 'https://myshop-0c93c2969b22aecd-default-rtdb.europe-west1.firebasedatabase.app';
+const FIREBASE_DB_URL = 'https://myshop-jan-default-rtdb.europe-west1.firebasedatabase.app';
 const FIREBASE_PATH = 'myshop';
 
 function syncOrdersFromGmail() {

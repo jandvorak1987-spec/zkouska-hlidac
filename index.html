@@ -700,7 +700,7 @@
       <div class="form-grid">
         <div class="field form-full">
           <label>Firebase Realtime Database URL</label>
-          <input type="url" id="cfgFbUrl" placeholder="https://vas-projekt-default-rtdb.europe-west1.firebasedatabase.app" />
+          <input type="url" id="cfgFbUrl" placeholder="https://myshop-jan-default-rtdb.europe-west1.firebasedatabase.app" />
         </div>
         <div class="field">
           <label>Cesta v databázi</label>
@@ -731,7 +731,7 @@
 
   <script>
     const STORAGE_KEY = 'myshop_live_state_v1';
-    const CONFIG_KEY = 'myshop_live_config_v1';
+    const CONFIG_KEY = 'myshop_live_config_v3';
 
     const STATUS_LABELS = {
       1: { text: 'Objednáno', cls: 'badge-info', pct: 20 },
@@ -762,7 +762,7 @@
         if (raw) return JSON.parse(raw);
       } catch (e) {}
       return {
-        fbUrl: 'https://myshop-0c93c2969b22aecd-default-rtdb.europe-west1.firebasedatabase.app',
+        fbUrl: 'https://myshop-jan-default-rtdb.europe-west1.firebasedatabase.app',
         fbPath: 'myshop',
         fbEnabled: true
       };
