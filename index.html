@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="cs" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MyShop" />
+  <title>MyShop — Objednávky, Zásilky, Hlídač cen &amp; Záruky</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #273549;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 12px; color: var(--text-muted); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .pill-status.online { background: var(--success-soft); color: var(--success); border-color: transparent; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    /* Nav */
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .nav-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s ease;
+    }
+    .nav-btn:hover { background: var(--surface-alt); color: var(--text); }
+    .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: rgba(37, 99, 235, 0.2);
+    }
+
+    /* Layout */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: transparent;
+      color: var(--danger);
+    }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .kpi-value { font-size: 24px; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .section-title { font-size: 16px; font-weight: 700; }
+
+    /* Filters bar */
+    .filters-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .filters-bar input { max-width: 280px; }
+    .filters-bar select { max-width: 210px; }
+
+    /* Order & Watchdog Cards */
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 14px;
+    }
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .item-top {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .thumb {
+      width: 58px;
+      height: 58px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .item-title { font-size: 14px; font-weight: 700; line-height: 1.35; }
+    .item-meta { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-info { background: var(--primary-soft); color: var(--primary); }
+    .badge-warn { background: var(--warning-soft); color: var(--warning); }
+    .badge-ok { background: var(--success-soft); color: var(--success); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+
+    .pin-box {
+      background: var(--warning-soft);
+      border: 1px dashed var(--warning);
+      color: var(--warning);
+      padding: 8px 12px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Progress bar */
+    .progress-track {
+      height: 6px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .progress-fill.done { background: var(--success); }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Empty state */
+    .empty-box {
+      text-align: center;
+      padding: 36px 18px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+    .empty-box h3 { color: var(--text); font-size: 15px; margin-bottom: 6px; }
+    .empty-box p { font-size: 13px; max-width: 460px; margin: 0 auto 14px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .form-full { grid-column: 1 / -1; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .filters-bar input, .filters-bar select { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">MS</div>
+      <div>
+        <h1>MyShop</h1>
+        <div class="brand-sub" id="liveClock">Načítám aktuální čas...</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <span class="pill-status" id="syncStatusPill"><span class="dot"></span><span id="syncStatusText">Lokální režim</span></span>
+      <span class="pill-status" id="cnbPill" title="Kurz ČNB">EUR: — | USD: —</span>
+      <button class="btn btn-sm" onclick="syncNow()" title="Stáhnout čerstvá data z Firebase">↻ Obnovit</button>
+      <button class="btn btn-sm" onclick="openModal('settingsModal')">⚙ Firebase &amp; Záloha</button>
+      <button class="btn btn-sm" onclick="toggleTheme()" id="themeBtn">🌙</button>
+      <button class="btn btn-primary btn-sm" onclick="openOrderModal()">+ Objednávka</button>
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="nav-btn active" data-view="dashboard" onclick="switchView('dashboard')">Přehled</button>
+    <button class="nav-btn" data-view="orders" onclick="switchView('orders')">Zásilky (<span id="navOrdersCount">0</span>)</button>
+    <button class="nav-btn" data-view="watchdog" onclick="switchView('watchdog')">Hlídač cen (<span id="navWatchCount">0</span>)</button>
+    <button class="nav-btn" data-view="warranties" onclick="switchView('warranties')">Záruky &amp; Vrácení (<span id="navWarrantyCount">0</span>)</button>
+    <button class="nav-btn" data-view="shopping" onclick="switchView('shopping')">Nákupní seznam (<span id="navShopCount">0</span>)</button>
+    <button class="nav-btn" data-view="analytics" onclick="switchView('analytics')">Analytika</button>
+  </nav>
+
+  <main class="container">
+    <!-- DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Aktivní / k vyzvednutí</div>
+          <div class="kpi-value" id="kpiActive">0</div>
+          <div class="kpi-sub" id="kpiReadySub">0 připraveno s PINem</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Vyzvednuto celkem</div>
+          <div class="kpi-value" id="kpiDelivered">0</div>
+          <div class="kpi-sub" id="kpiWarrantySub">0 v záruce</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Hlídač cen</div>
+          <div class="kpi-value" id="kpiWatchdog">0</div>
+          <div class="kpi-sub" id="kpiTargetSub">0 na cílové ceně</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Výdaje (letos)</div>
+          <div class="kpi-value" id="kpiSpendYear">0 Kč</div>
+          <div class="kpi-sub" id="kpiSpendMonth">Tento měsíc: 0 Kč</div>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2 class="section-title">Aktivní zásilky a čekající objednávky</h2>
+        <button class="btn btn-sm" onclick="switchView('orders')">Zobrazit všechny →</button>
+      </div>
+      <div id="dashboardActiveList" class="grid-cards" style="margin-bottom:24px;"></div>
+
+      <div class="section-head">
+        <h2 class="section-title">Sledované ceny (Hlídač)</h2>
+        <button class="btn btn-primary btn-sm" onclick="openWatchdogModal()">+ Přidat do hlídače</button>
+      </div>
+      <div id="dashboardWatchList" class="grid-cards"></div>
+    </section>
+
+    <!-- ORDERS -->
+    <section id="view-orders" class="view">
+      <div class="section-head">
+        <h2 class="section-title">Všechny objednávky a zásilky</h2>
+        <button class="btn btn-primary btn-sm" onclick="openOrderModal()">+ Nová objednávka</button>
+      </div>
+      <div class="filters-bar">
+        <input type="text" id="orderSearch" placeholder="Hledat produkt, obchod, číslo zásilky..." oninput="renderAll()" />
+        <select id="orderStatusFilter" onchange="renderAll()">
+          <option value="all">Všechny stavy</option>
+          <option value="ready">Připraveno k vyzvednutí (PIN)</option>
+          <option value="transit">Na cestě</option>
+          <option value="preparing">Objednáno / Chystá se</option>
+          <option value="delivered">Vyzvednuto / Doručeno</option>
+        </select>
+        <select id="orderStoreFilter" onchange="renderAll()">
+          <option value="all">Všechny obchody</option>
+        </select>
+      </div>
+      <div id="ordersList" class="grid-cards"></div>
+    </section>
+
+    <!-- WATCHDOG -->
+    <section id="view-watchdog" class="view">
+      <div class="section-head">
+        <h2 class="section-title">Hlídač cen (pouze reálná data)</h2>
+        <button class="btn btn-primary btn-sm" onclick="openWatchdogModal()">+ Přidat produkt</button>
+      </div>
+      <div id="watchdogList" class="grid-cards"></div>
+    </section>
+
+    <!-- WARRANTIES -->
+    <section id="view-warranties" class="view">
+      <div class="section-head">
+        <h2 class="section-title">Záruky (24 měs.) a 14denní lhůta pro vrácení</h2>
+      </div>
+      <div id="warrantiesList" class="grid-cards"></div>
+    </section>
+
+    <!-- SHOPPING LIST -->
+    <section id="view-shopping" class="view">
+      <div class="section-head">
+        <h2 class="section-title">Nákupní seznam</h2>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <form onsubmit="addShoppingItem(event)" style="display:flex;gap:10px;flex-wrap:wrap;">
+          <input type="text" id="shopTitle" placeholder="Název položky..." required style="flex:2;min-width:200px;" />
+          <input type="text" id="shopStore" placeholder="Obchod (např. Alza.cz)" style="flex:1;min-width:140px;" />
+          <input type="number" id="shopPrice" placeholder="Odhad ceny (Kč)" min="0" step="1" style="width:150px;" />
+          <button type="submit" class="btn btn-primary">Přidat</button>
+        </form>
+      </div>
+      <div id="shoppingList" class="grid-cards"></div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section id="view-analytics" class="view">
+      <div class="section-head">
+        <h2 class="section-title">Analytika výdajů (živá data)</h2>
+        <select id="analyticsPeriod" onchange="renderAnalytics()" style="max-width:200px;">
+          <option value="year">Letošní rok</option>
+          <option value="month">Aktuální měsíc</option>
+          <option value="week">Posledních 7 dní</option>
+          <option value="all">Všechna data</option>
+        </select>
+      </div>
+      <div class="kpi-grid" id="analyticsKpis"></div>
+      <div class="card">
+        <h3 class="section-title" style="margin-bottom:10px;">Rozpad podle obchodů</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Obchod</th>
+                <th>Počet objednávek</th>
+                <th>Celkem (Kč)</th>
+                <th>Podíl</th>
+              </tr>
+            </thead>
+            <tbody id="analyticsStoreTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ORDER MODAL -->
+  <div class="modal-backdrop" id="orderModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="orderModalTitle">Nová objednávka</h3>
+        <button class="btn btn-sm" onclick="closeModal('orderModal')">✕</button>
+      </div>
+      <form onsubmit="saveOrder(event)" class="form-grid">
+        <input type="hidden" id="oId" />
+        <div class="field form-full">
+          <label>Název produktu / objednávky *</label>
+          <input type="text" id="oTitle" required placeholder="Např. Rokid Max 2 AR Glasses" />
+        </div>
+        <div class="field">
+          <label>Obchod *</label>
+          <input type="text" id="oStore" required placeholder="Např. Alza.cz, Amazon.de, AliExpress" />
+        </div>
+        <div class="field">
+          <label>Číslo objednávky</label>
+          <input type="text" id="oOrderNum" placeholder="Např. 2026123456" />
+        </div>
+        <div class="field">
+          <label>Cena *</label>
+          <input type="number" id="oPrice" required min="0" step="0.01" oninput="updateCurrencyPreview()" />
+        </div>
+        <div class="field">
+          <label>Měna</label>
+          <select id="oCurrency" onchange="updateCurrencyPreview()">
+            <option value="CZK">CZK (Kč)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="USD">USD ($)</option>
+          </select>
+          <div id="oCzkPreview" style="font-size:11px;color:var(--text-muted);margin-top:3px;"></div>
+        </div>
+        <div class="field">
+          <label>Stav zásilky</label>
+          <select id="oStatus">
+            <option value="1">1 — Objednáno</option>
+            <option value="2">2 — Chystá se (ještě není na cestě)</option>
+            <option value="3">3 — Na cestě</option>
+            <option value="4">4 — Připraveno k vyzvednutí (Box / Výdejna)</option>
+            <option value="5">5 — Vyzvednuto / Doručeno</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Datum objednání *</label>
+          <input type="date" id="oOrderDate" required />
+        </div>
+        <div class="field">
+          <label>Datum vyzvednutí (jen u vyzvednutých)</label>
+          <input type="date" id="oDeliveredDate" />
+        </div>
+        <div class="field">
+          <label>Záruka (měsíce)</label>
+          <input type="number" id="oWarrantyMonths" value="24" min="0" max="120" />
+        </div>
+        <div class="field">
+          <label>Dopravce</label>
+          <select id="oCarrier">
+            <option value="">— Vybrat —</option>
+            <option value="AlzaBox">AlzaBox</option>
+            <option value="Zásilkovna">Zásilkovna</option>
+            <option value="PPL">PPL</option>
+            <option value="Balíkovna">Balíkovna</option>
+            <option value="DPD">DPD</option>
+            <option value="GLS">GLS</option>
+            <option value="DHL">DHL</option>
+            <option value="Česká pošta">Česká pošta</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Sledovací číslo</label>
+          <input type="text" id="oTracking" placeholder="Tracking kód" />
+        </div>
+        <div class="field">
+          <label>PIN / Kód k vyzvednutí</label>
+          <input type="text" id="oPin" placeholder="Např. 482910" />
+        </div>
+        <div class="field">
+          <label>Výdejní místo / Box</label>
+          <input type="text" id="oLocation" placeholder="Např. AlzaBox Blansko" />
+        </div>
+        <div class="field form-full">
+          <label>URL obrázku produktu (volitelné)</label>
+          <input type="url" id="oImage" placeholder="https://..." />
+        </div>
+        <div class="field form-full">
+          <label>Odkaz na objednávku / sledování</label>
+          <input type="url" id="oUrl" placeholder="https://..." />
+        </div>
+        <div class="form-full" style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+          <button type="button" class="btn" onclick="closeModal('orderModal')">Zrušit</button>
+          <button type="submit" class="btn btn-primary">Uložit objednávku</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- WATCHDOG MODAL -->
+  <div class="modal-backdrop" id="watchdogModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="watchModalTitle">Přidat do hlídače cen</h3>
+        <button class="btn btn-sm" onclick="closeModal('watchdogModal')">✕</button>
+      </div>
+      <form onsubmit="saveWatchdog(event)" class="form-grid">
+        <input type="hidden" id="wId" />
+        <div class="field form-full">
+          <label>Název produktu *</label>
+          <input type="text" id="wTitle" required placeholder="Přesný název produktu" />
+        </div>
+        <div class="field">
+          <label>Obchod *</label>
+          <input type="text" id="wStore" required placeholder="Např. Alza.cz" />
+        </div>
+        <div class="field">
+          <label>Aktuální reálná cena (Kč) *</label>
+          <input type="number" id="wCurrentPrice" required min="1" step="1" />
+        </div>
+        <div class="field">
+          <label>Původní / srovnávací cena (Kč)</label>
+          <input type="number" id="wOriginalPrice" min="0" step="1" placeholder="Volitelné" />
+        </div>
+        <div class="field">
+          <label>Cílová cena pro upozornění (Kč)</label>
+          <input type="number" id="wTargetPrice" min="0" step="1" placeholder="Volitelné" />
+        </div>
+        <div class="field form-full">
+          <label>Odkaz na produkt (URL) *</label>
+          <input type="url" id="wUrl" required placeholder="https://www.alza.cz/..." />
+        </div>
+        <div class="field form-full">
+          <label>URL reálného obrázku produktu</label>
+          <input type="url" id="wImage" placeholder="https://image.alza.cz/..." />
+        </div>
+        <div class="form-full" style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+          <button type="button" class="btn" onclick="closeModal('watchdogModal')">Zrušit</button>
+          <button type="submit" class="btn btn-primary">Uložit do hlídače</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SETTINGS / FIREBASE MODAL -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Firebase Synchronizace &amp; Záloha</h3>
+        <button class="btn btn-sm" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <div class="form-grid">
+        <div class="field form-full">
+          <label>Firebase Realtime Database URL</label>
+          <input type="url" id="cfgFbUrl" placeholder="https://vas-projekt-default-rtdb.europe-west1.firebasedatabase.app" />
+        </div>
+        <div class="field">
+          <label>Cesta v databázi</label>
+          <input type="text" id="cfgFbPath" value="myshop" />
+        </div>
+        <div class="field">
+          <label>Automatická synchronizace</label>
+          <select id="cfgFbEnabled">
+            <option value="true">Zapnuto</option>
+            <option value="false">Vypnuto (jen lokálně)</option>
+          </select>
+        </div>
+        <div class="form-full" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" onclick="saveFirebaseConfig()">Uložit &amp; Načíst z Firebase</button>
+          <button type="button" class="btn" onclick="pushToFirebase()">Odeslat lokální data do Firebase</button>
+        </div>
+        <hr class="form-full" style="border:none;border-top:1px solid var(--border);margin:6px 0;" />
+        <div class="form-full" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn" onclick="exportJsonBackup()">⬇ Exportovat JSON zálohu</button>
+          <label class="btn" style="cursor:pointer;">
+            ⬆ Importovat JSON zálohu
+            <input type="file" accept=".json" onchange="importJsonBackup(event)" style="display:none;" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'myshop_live_state_v1';
+    const CONFIG_KEY = 'myshop_live_config_v1';
+
+    const STATUS_LABELS = {
+      1: { text: 'Objednáno', cls: 'badge-info', pct: 20 },
+      2: { text: 'Chystá se (ještě není na cestě)', cls: 'badge-info', pct: 35 },
+      3: { text: 'Na cestě', cls: 'badge-warn', pct: 65 },
+      4: { text: 'Připraveno k vyzvednutí', cls: 'badge-warn', pct: 90 },
+      5: { text: 'Vyzvednuto', cls: 'badge-ok', pct: 100 }
+    };
+
+    const CARRIER_URLS = {
+      'Zásilkovna': (t) => `https://tracking.packeta.com/cs/?id=${encodeURIComponent(t)}`,
+      'PPL': (t) => `https://www.ppl.cz/vyhledat-zasilku?shipmentId=${encodeURIComponent(t)}`,
+      'Balíkovna': (t) => `https://www.balikovna.cz/cs/sledovat-balik/-/balik/${encodeURIComponent(t)}`,
+      'DPD': (t) => `https://www.dpdgroup.com/cz/mydpd/my-parcels/track?parcelNumber=${encodeURIComponent(t)}`,
+      'GLS': (t) => `https://gls-group.com/CZ/cs/sledovani-zasilek?match=${encodeURIComponent(t)}`,
+      'DHL': (t) => `https://www.dhl.com/cz-cs/home/tracking.html?tracking-id=${encodeURIComponent(t)}`,
+      'Česká pošta': (t) => `https://www.postaonline.cz/trackandtrace/-/zasilka/cislo?parcelNumbers=${encodeURIComponent(t)}`
+    };
+
+    let cnbRates = { CZK: 1, EUR: 25.15, USD: 23.60, live: false };
+
+    let config = loadConfig();
+    let state = loadState();
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(CONFIG_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        fbUrl: 'https://myshop-0c93c2969b22aecd-default-rtdb.europe-west1.firebasedatabase.app',
+        fbPath: 'myshop',
+        fbEnabled: true
+      };
+    }
+
+    function saveConfigToStorage() {
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+            watchdogs: Array.isArray(parsed.watchdogs) ? parsed.watchdogs : [],
+            shopping: Array.isArray(parsed.shopping) ? parsed.shopping : []
+          };
+        }
+      } catch (e) {}
+      // Čistý prázdný stav — žádná vymyšlená data
+      return { orders: [], watchdogs: [], shopping: [] };
+    }
+
+    function persistState(pushRemote = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (pushRemote && config.fbEnabled && config.fbUrl) {
+        pushToFirebase(true);
+      }
+    }
+
+    function getFallbackThumb(title, store) {
+      const label = encodeURIComponent((title || store || 'MS').slice(0, 2).toUpperCase());
+      return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="100%" height="100%" rx="20" fill="%231e293b"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="%2393c5fd" font-family="sans-serif" font-weight="700" font-size="38">${label}</text></svg>`;
+    }
+
+    function formatCzk(num) {
+      const n = Number(num) || 0;
+      return Math.round(n).toLocaleString('cs-CZ') + ' Kč';
+    }
+
+    function toCzk(price, currency) {
+      const p = Number(price) || 0;
+      const cur = (currency || 'CZK').toUpperCase();
+      if (cur === 'EUR') return p * cnbRates.EUR;
+      if (cur === 'USD') return p * cnbRates.USD;
+      return p;
+    }
+
+    function todayIso() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function diffDays(fromIso, toIso) {
+      if (!fromIso || !toIso) return 0;
+      const a = new Date(fromIso + 'T00:00:00');
+      const b = new Date(toIso + 'T00:00:00');
+      return Math.round((b - a) / 86400000);
+    }
+
+    function addMonthsIso(isoDate, months) {
+      const d = new Date(isoDate + 'T00:00:00');
+      d.setMonth(d.getMonth() + Number(months || 24));
+      return d.toISOString().slice(0, 10);
+    }
+
+    function addDaysIso(isoDate, days) {
+      const d = new Date(isoDate + 'T00:00:00');
+      d.setDate(d.getDate() + Number(days || 0));
+      return d.toISOString().slice(0, 10);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('liveClock').textContent = now.toLocaleString('cs-CZ', {
+        weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+    }
+
+    async function fetchCnbRates() {
+      try {
+        const res = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent('https://www.cnb.cz/cs/financni-trhy/devizovy-trh/kurzy-devizoveho-trhu/kurzy-devizoveho-trhu/denni_kurz.txt'));
+        if (!res.ok) throw new Error('CNB fetch failed');
+        const txt = await res.text();
+        const lines = txt.split('
+');
+        for (const line of lines) {
+          const parts = line.split('|');
+          if (parts.length >= 5) {
+            if (parts[3] === 'EUR') cnbRates.EUR = parseFloat(parts[4].replace(',', '.'));
+            if (parts[3] === 'USD') cnbRates.USD = parseFloat(parts[4].replace(',', '.'));
+          }
+        }
+        cnbRates.live = true;
+      } catch (e) {
+        cnbRates.live = false;
+      }
+      document.getElementById('cnbPill').textContent =
+        `EUR: ${cnbRates.EUR.toFixed(2)} | USD: ${cnbRates.USD.toFixed(2)}${cnbRates.live ? ' (ČNB)' : ''}`;
+      renderAll();
+    }
+
+    function setSyncBadge(online, text) {
+      const pill = document.getElementById('syncStatusPill');
+      const label = document.getElementById('syncStatusText');
+      pill.classList.toggle('online', !!online);
+      label.textContent = text;
+    }
+
+    async function pullFromFirebase() {
+      if (!config.fbEnabled || !config.fbUrl) {
+        setSyncBadge(false, 'Lokální režim');
+        return;
+      }
+      try {
+        setSyncBadge(true, 'Synchronizuji...');
+        const base = config.fbUrl.replace(/\/+$/, '');
+        const path = (config.fbPath || 'myshop').replace(/^\/+|\/+$/g, '');
+        const res = await fetch(`${base}/${path}.json`);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && typeof data === 'object') {
+          const orders = Array.isArray(data.orders) ? data.orders : (data.orders ? Object.values(data.orders) : []);
+          const watchdogs = Array.isArray(data.watchdogs) ? data.watchdogs : (data.watchdogs ? Object.values(data.watchdogs) : []);
+          const shopping = Array.isArray(data.shopping) ? data.shopping : (data.shopping ? Object.values(data.shopping) : []);
+          state = { orders, watchdogs, shopping };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          renderAll();
+        }
+        setSyncBadge(true, 'Firebase živě • ' + new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }));
+      } catch (e) {
+        setSyncBadge(false, 'Chyba spojení s Firebase');
+      }
+    }
+
+    async function pushToFirebase(silent = false) {
+      if (!config.fbUrl) return;
+      try {
+        const base = config.fbUrl.replace(/\/+$/, '');
+        const path = (config.fbPath || 'myshop').replace(/^\/+|\/+$/g, '');
+        const res = await fetch(`${base}/${path}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...state,
+            updatedAt: new Date().toISOString()
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        setSyncBadge(true, 'Uloženo do Firebase • ' + new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }));
+        if (!silent) alert('Data byla odeslána do Firebase.');
+      } catch (e) {
+        setSyncBadge(false, 'Chyba zápisu do Firebase');
+        if (!silent) alert('Nepodařilo se zapsat do Firebase: ' + e.message);
+      }
+    }
+
+    function syncNow() {
+      pullFromFirebase();
+      fetchCnbRates();
+    }
+
+    function switchView(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('view-' + name)?.classList.add('active');
+      document.querySelector(`.nav-btn[data-view="${name}"]`)?.classList.add('active');
+    }
+
+    function openModal(id) {
+      if (id === 'settingsModal') {
+        document.getElementById('cfgFbUrl').value = config.fbUrl || '';
+        document.getElementById('cfgFbPath').value = config.fbPath || 'myshop';
+        document.getElementById('cfgFbEnabled').value = String(!!config.fbEnabled);
+      }
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function saveFirebaseConfig() {
+      config.fbUrl = document.getElementById('cfgFbUrl').value.trim();
+      config.fbPath = document.getElementById('cfgFbPath').value.trim() || 'myshop';
+      config.fbEnabled = document.getElementById('cfgFbEnabled').value === 'true';
+      saveConfigToStorage();
+      closeModal('settingsModal');
+      pullFromFirebase();
+    }
+
+    function openOrderModal(orderId = null) {
+      const formTitle = document.getElementById('orderModalTitle');
+      if (orderId) {
+        const o = state.orders.find(x => x.id === orderId);
+        if (!o) return;
+        formTitle.textContent = 'Upravit objednávku';
+        document.getElementById('oId').value = o.id;
+        document.getElementById('oTitle').value = o.title || '';
+        document.getElementById('oStore').value = o.store || '';
+        document.getElementById('oOrderNum').value = o.orderNumber || '';
+        document.getElementById('oPrice').value = o.price ?? '';
+        document.getElementById('oCurrency').value = o.currency || 'CZK';
+        document.getElementById('oStatus').value = String(o.status || 1);
+        document.getElementById('oOrderDate').value = o.orderDate || todayIso();
+        document.getElementById('oDeliveredDate').value = o.deliveredDate || '';
+        document.getElementById('oWarrantyMonths').value = o.warrantyMonths ?? 24;
+        document.getElementById('oCarrier').value = o.carrier || '';
+        document.getElementById('oTracking').value = o.tracking || '';
+        document.getElementById('oPin').value = o.pin || '';
+        document.getElementById('oLocation').value = o.location || '';
+        document.getElementById('oImage').value = o.image || '';
+        document.getElementById('oUrl').value = o.url || '';
+      } else {
+        formTitle.textContent = 'Nová objednávka';
+        document.getElementById('oId').value = '';
+        document.getElementById('oTitle').value = '';
+        document.getElementById('oStore').value = '';
+        document.getElementById('oOrderNum').value = '';
+        document.getElementById('oPrice').value = '';
+        document.getElementById('oCurrency').value = 'CZK';
+        document.getElementById('oStatus').value = '1';
+        document.getElementById('oOrderDate').value = todayIso();
+        document.getElementById('oDeliveredDate').value = '';
+        document.getElementById('oWarrantyMonths').value = '24';
+        document.getElementById('oCarrier').value = '';
+        document.getElementById('oTracking').value = '';
+        document.getElementById('oPin').value = '';
+        document.getElementById('oLocation').value = '';
+        document.getElementById('oImage').value = '';
+        document.getElementById('oUrl').value = '';
+      }
+      updateCurrencyPreview();
+      openModal('orderModal');
+    }
+
+    function updateCurrencyPreview() {
+      const p = parseFloat(document.getElementById('oPrice').value || '0');
+      const cur = document.getElementById('oCurrency').value;
+      const el = document.getElementById('oCzkPreview');
+      if (cur === 'CZK' || !p) {
+        el.textContent = '';
+      } else {
+        el.textContent = `Přepočet: ≈ ${formatCzk(toCzk(p, cur))}`;
+      }
+    }
+
+    function saveOrder(e) {
+      e.preventDefault();
+      const id = document.getElementById('oId').value || ('ord_' + Date.now());
+      const status = Number(document.getElementById('oStatus').value || 1);
+      const isDelivered = status === 5;
+      const item = {
+        id,
+        title: document.getElementById('oTitle').value.trim(),
+        store: document.getElementById('oStore').value.trim(),
+        orderNumber: document.getElementById('oOrderNum').value.trim(),
+        price: parseFloat(document.getElementById('oPrice').value || '0'),
+        currency: document.getElementById('oCurrency').value,
+        status,
+        orderDate: document.getElementById('oOrderDate').value || todayIso(),
+        deliveredDate: isDelivered ? (document.getElementById('oDeliveredDate').value || todayIso()) : '',
+        warrantyMonths: Number(document.getElementById('oWarrantyMonths').value || 24),
+        carrier: document.getElementById('oCarrier').value,
+        tracking: document.getElementById('oTracking').value.trim(),
+        pin: isDelivered ? '' : document.getElementById('oPin').value.trim(),
+        location: document.getElementById('oLocation').value.trim(),
+        image: document.getElementById('oImage').value.trim(),
+        url: document.getElementById('oUrl').value.trim()
+      };
+      const idx = state.orders.findIndex(x => x.id === id);
+      if (idx >= 0) state.orders[idx] = item;
+      else state.orders.unshift(item);
+
+      persistState();
+      closeModal('orderModal');
+      renderAll();
+    }
+
+    function markPickedUp(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      o.status = 5;
+      o.pin = '';
+      o.deliveredDate = todayIso();
+      persistState();
+      renderAll();
+    }
+
+    function deleteOrder(id) {
+      if (!confirm('Opravdu smazat tuto objednávku?')) return;
+      state.orders = state.orders.filter(x => x.id !== id);
+      persistState();
+      renderAll();
+    }
+
+    function openWatchdogModal(watchId = null) {
+      if (watchId) {
+        const w = state.watchdogs.find(x => x.id === watchId);
+        if (!w) return;
+        document.getElementById('watchModalTitle').textContent = 'Upravit hlídač ceny';
+        document.getElementById('wId').value = w.id;
+        document.getElementById('wTitle').value = w.title || '';
+        document.getElementById('wStore').value = w.store || '';
+        document.getElementById('wCurrentPrice').value = w.currentPrice || '';
+        document.getElementById('wOriginalPrice').value = w.originalPrice || '';
+        document.getElementById('wTargetPrice').value = w.targetPrice || '';
+        document.getElementById('wUrl').value = w.url || '';
+        document.getElementById('wImage').value = w.image || '';
+      } else {
+        document.getElementById('watchModalTitle').textContent = 'Přidat do hlídače cen';
+        document.getElementById('wId').value = '';
+        document.getElementById('wTitle').value = '';
+        document.getElementById('wStore').value = '';
+        document.getElementById('wCurrentPrice').value = '';
+        document.getElementById('wOriginalPrice').value = '';
+        document.getElementById('wTargetPrice').value = '';
+        document.getElementById('wUrl').value = '';
+        document.getElementById('wImage').value = '';
+      }
+      openModal('watchdogModal');
+    }
+
+    function saveWatchdog(e) {
+      e.preventDefault();
+      const id = document.getElementById('wId').value || ('wd_' + Date.now());
+      const curPrice = Number(document.getElementById('wCurrentPrice').value || 0);
+      const origPrice = Number(document.getElementById('wOriginalPrice').value || 0);
+      const targetPrice = Number(document.getElementById('wTargetPrice').value || 0);
+      const existing = state.watchdogs.find(x => x.id === id);
+      const history = existing && Array.isArray(existing.history) ? [...existing.history] : [];
+      const lastPoint = history[history.length - 1];
+      if (!lastPoint || lastPoint.price !== curPrice || lastPoint.date !== todayIso()) {
+        history.push({ date: todayIso(), price: curPrice });
+      }
+      const item = {
+        id,
+        title: document.getElementById('wTitle').value.trim(),
+        store: document.getElementById('wStore').value.trim(),
+        currentPrice: curPrice,
+        originalPrice: origPrice,
+        targetPrice,
+        url: document.getElementById('wUrl').value.trim(),
+        image: document.getElementById('wImage').value.trim(),
+        updatedAt: todayIso(),
+        history
+      };
+      const idx = state.watchdogs.findIndex(x => x.id === id);
+      if (idx >= 0) state.watchdogs[idx] = item;
+      else state.watchdogs.unshift(item);
+
+      persistState();
+      closeModal('watchdogModal');
+      renderAll();
+    }
+
+    function deleteWatchdog(id) {
+      if (!confirm('Odebrat produkt z hlídače cen?')) return;
+      state.watchdogs = state.watchdogs.filter(x => x.id !== id);
+      persistState();
+      renderAll();
+    }
+
+    function buildPriceSparkline(history) {
+      if (!Array.isArray(history) || history.length < 2) {
+        return `<div style="font-size:12px;color:var(--text-muted);padding:8px 0;">Zatím 1 reálný záznam ceny (${history?.[0]?.date || todayIso()}). Další body přibudou při změně ceny.</div>`;
+      }
+      const prices = history.map(h => h.price);
+      const min = Math.min(...prices);
+      const max = Math.max(...prices);
+      const span = Math.max(1, max - min);
+      const w = 280, h = 62, pad = 8;
+      const pts = history.map((pt, idx) => {
+        const x = pad + (idx / (history.length - 1)) * (w - pad * 2);
+        const y = h - pad - ((pt.price - min) / span) * (h - pad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      return `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:62px;display:block;background:var(--surface-alt);border-radius:10px;padding:2px;">
+          <polyline fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
+        </svg>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:4px;">
+          <span>Min: ${formatCzk(min)}</span>
+          <span>Max: ${formatCzk(max)}</span>
+        </div>
+      `;
+    }
+
+    function addShoppingItem(e) {
+      e.preventDefault();
+      const title = document.getElementById('shopTitle').value.trim();
+      if (!title) return;
+      state.shopping.unshift({
+        id: 'shp_' + Date.now(),
+        title,
+        store: document.getElementById('shopStore').value.trim(),
+        price: Number(document.getElementById('shopPrice').value || 0),
+        done: false
+      });
+      document.getElementById('shopTitle').value = '';
+      document.getElementById('shopStore').value = '';
+      document.getElementById('shopPrice').value = '';
+      persistState();
+      renderAll();
+    }
+
+    function toggleShopping(id) {
+      const s = state.shopping.find(x => x.id === id);
+      if (!s) return;
+      s.done = !s.done;
+      persistState();
+      renderAll();
+    }
+
+    function convertShoppingToOrder(id) {
+      const s = state.shopping.find(x => x.id === id);
+      if (!s) return;
+      openOrderModal();
+      document.getElementById('oTitle').value = s.title;
+      document.getElementById('oStore').value = s.store || '';
+      document.getElementById('oPrice').value = s.price || '';
+      state.shopping = state.shopping.filter(x => x.id !== id);
+      persistState();
+      renderAll();
+    }
+
+    function deleteShopping(id) {
+      state.shopping = state.shopping.filter(x => x.id !== id);
+      persistState();
+      renderAll();
+    }
+
+    function downloadWarrantyIcs(orderId) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (!o || !o.deliveredDate) return;
+      const endIso = addMonthsIso(o.deliveredDate, o.warrantyMonths || 24).replace(/-/g, '');
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//MyShop//CZ',
+        'BEGIN:VEVENT',
+        `UID:${o.id}@myshop`,
+        `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`,
+        `DTSTART;VALUE=DATE:${endIso}`,
+        `SUMMARY:Konec záruky: ${o.title} (${o.store})`,
+        `DESCRIPTION:Objednávka ${o.orderNumber || o.id}, vyzvednuto ${o.deliveredDate}`,
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('
+');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `zaruka-${o.id}.ics`;
+      a.click();
+    }
+
+    function renderOrderCard(o) {
+      const st = STATUS_LABELS[o.status] || STATUS_LABELS[1];
+      const priceCzk = toCzk(o.price, o.currency);
+      const trackLink = (o.carrier && o.tracking && CARRIER_URLS[o.carrier])
+        ? CARRIER_URLS[o.carrier](o.tracking)
+        : (o.url || '');
+      const thumbSrc = o.image || getFallbackThumb(o.title, o.store);
+
+      return `
+        <article class="item-card">
+          <div class="item-top">
+            <img class="thumb" src="${thumbSrc}" alt="" onerror="this.src='${getFallbackThumb(o.title, o.store)}'" />
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+                <div class="item-title">${escapeHtml(o.title)}</div>
+                <span class="badge ${st.cls}">${st.text}</span>
+              </div>
+              <div class="item-meta">
+                <strong>${escapeHtml(o.store)}</strong> • ${formatCzk(priceCzk)}
+                ${o.currency && o.currency !== 'CZK' ? `(${o.price} ${o.currency})` : ''}
+              </div>
+              <div class="item-meta">
+                Objednáno: ${o.orderDate || '—'}${o.deliveredDate ? ` • Vyzvednuto: ${o.deliveredDate}` : ''}
+              </div>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill ${o.status === 5 ? 'done' : ''}" style="width:${st.pct}%;"></div>
+          </div>
+
+          ${o.pin && o.status !== 5 ? `
+            <div class="pin-box">
+              <span>PIN / Kód k vyzvednutí</span>
+              <span style="font-size:15px;letter-spacing:1px;">${escapeHtml(o.pin)}</span>
+            </div>
+          ` : ''}
+
+          ${(o.carrier || o.location || o.tracking) ? `
+            <div class="item-meta">
+              ${o.carrier ? `Dopravce: <strong>${escapeHtml(o.carrier)}</strong>` : ''}
+              ${o.location ? ` • Místo: ${escapeHtml(o.location)}` : ''}
+              ${o.tracking ? ` • Kód: <code>${escapeHtml(o.tracking)}</code>` : ''}
+            </div>
+          ` : ''}
+
+          <div class="card-actions">
+            ${o.status !== 5 ? `<button class="btn btn-success btn-sm" onclick="markPickedUp('${o.id}')">✓ Vyzvednuto</button>` : ''}
+            ${trackLink ? `<a class="btn btn-sm" href="${trackLink}" target="_blank" rel="noopener">Sledovat / Detail ↗</a>` : ''}
+            <button class="btn btn-sm" onclick="openOrderModal('${o.id}')">Upravit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">Smazat</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderWatchdogCard(w) {
+      const thumbSrc = w.image || getFallbackThumb(w.title, w.store);
+      const hitTarget = w.targetPrice > 0 && w.currentPrice <= w.targetPrice;
+      const diffOrig = w.originalPrice > w.currentPrice ? (w.originalPrice - w.currentPrice) : 0;
+
+      return `
+        <article class="item-card">
+          <div class="item-top">
+            <img class="thumb" src="${thumbSrc}" alt="" onerror="this.src='${getFallbackThumb(w.title, w.store)}'" />
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;gap:8px;">
+                <div class="item-title">${escapeHtml(w.title)}</div>
+                ${hitTarget ? `<span class="badge badge-ok">Cílová cena!</span>` : `<span class="badge badge-info">${escapeHtml(w.store)}</span>`}
+              </div>
+              <div style="margin-top:4px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:18px;font-weight:800;">${formatCzk(w.currentPrice)}</span>
+                ${w.originalPrice > 0 ? `<span style="font-size:12px;color:var(--text-muted);text-decoration:line-through;">${formatCzk(w.originalPrice)}</span>` : ''}
+                ${diffOrig > 0 ? `<span class="badge badge-ok">-${formatCzk(diffOrig)}</span>` : ''}
+              </div>
+              <div class="item-meta">
+                ${w.targetPrice > 0 ? `Cíl: ${formatCzk(w.targetPrice)} • ` : ''}Aktualizováno: ${w.updatedAt || todayIso()}
+              </div>
+            </div>
+          </div>
+
+          ${buildPriceSparkline(w.history)}
+
+          <div class="card-actions">
+            ${w.url ? `<a class="btn btn-primary btn-sm" href="${w.url}" target="_blank" rel="noopener">Otevřít obchod ↗</a>` : ''}
+            <button class="btn btn-sm" onclick="openWatchdogModal('${w.id}')">Upravit cenu</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteWatchdog('${w.id}')">Odebrat</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderAll() {
+      const today = todayIso();
+      const activeOrders = state.orders.filter(o => o.status !== 5);
+      const deliveredOrders = state.orders.filter(o => o.status === 5);
+      const readyCount = activeOrders.filter(o => o.status === 4 || o.pin).length;
+
+      document.getElementById('navOrdersCount').textContent = state.orders.length;
+      document.getElementById('navWatchCount').textContent = state.watchdogs.length;
+      document.getElementById('navWarrantyCount').textContent = deliveredOrders.length;
+      document.getElementById('navShopCount').textContent = state.shopping.filter(s => !s.done).length;
+
+      // KPIs
+      document.getElementById('kpiActive').textContent = activeOrders.length;
+      document.getElementById('kpiReadySub').textContent = `${readyCount} připraveno k vyzvednutí`;
+      document.getElementById('kpiDelivered').textContent = deliveredOrders.length;
+
+      const activeWarranties = deliveredOrders.filter(o => o.deliveredDate && addMonthsIso(o.deliveredDate, o.warrantyMonths || 24) >= today);
+      document.getElementById('kpiWarrantySub').textContent = `${activeWarranties.length} v platné záruce`;
+
+      document.getElementById('kpiWatchdog').textContent = state.watchdogs.length;
+      const targetsHit = state.watchdogs.filter(w => w.targetPrice > 0 && w.currentPrice <= w.targetPrice).length;
+      document.getElementById('kpiTargetSub').textContent = `${targetsHit} dosáhlo cílové ceny`;
+
+      const curYear = today.slice(0, 4);
+      const curMonth = today.slice(0, 7);
+      const yearSpend = state.orders.filter(o => (o.orderDate || '').startsWith(curYear)).reduce((s, o) => s + toCzk(o.price, o.currency), 0);
+      const monthSpend = state.orders.filter(o => (o.orderDate || '').startsWith(curMonth)).reduce((s, o) => s + toCzk(o.price, o.currency), 0);
+      document.getElementById('kpiSpendYear').textContent = formatCzk(yearSpend);
+      document.getElementById('kpiSpendMonth').textContent = `Tento měsíc: ${formatCzk(monthSpend)}`;
+
+      // Dashboard lists
+      document.getElementById('dashboardActiveList').innerHTML = activeOrders.length
+        ? activeOrders.map(renderOrderCard).join('')
+        : `<div class="empty-box" style="grid-column:1/-1;"><h3>Žádné aktivní zásilky</h3><p>Přidejte objednávku ručně nebo připojte svůj Firebase / Gmail skript pro automatické načítání.</p><button class="btn btn-primary btn-sm" onclick="openOrderModal()">+ Přidat první objednávku</button></div>`;
+
+      document.getElementById('dashboardWatchList').innerHTML = state.watchdogs.length
+        ? state.watchdogs.map(renderWatchdogCard).join('')
+        : `<div class="empty-box" style="grid-column:1/-1;"><h3>Hlídač cen je prázdný</h3><p>Přidejte reálný produkt s odkazem a aktuální cenou, kterou chcete hlídat.</p><button class="btn btn-primary btn-sm" onclick="openWatchdogModal()">+ Přidat produkt</button></div>`;
+
+      // Store filter options
+      const storeSel = document.getElementById('orderStoreFilter');
+      const prevStore = storeSel.value;
+      const stores = [...new Set(state.orders.map(o => o.store).filter(Boolean))].sort();
+      storeSel.innerHTML = `<option value="all">Všechny obchody</option>` + stores.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      if (stores.includes(prevStore)) storeSel.value = prevStore;
+
+      // Orders view
+      const q = (document.getElementById('orderSearch').value || '').toLowerCase();
+      const stFilter = document.getElementById('orderStatusFilter').value;
+      const strFilter = storeSel.value;
+      const filteredOrders = state.orders.filter(o => {
+        if (strFilter !== 'all' && o.store !== strFilter) return false;
+        if (stFilter === 'ready' && o.status !== 4) return false;
+        if (stFilter === 'transit' && o.status !== 3) return false;
+        if (stFilter === 'preparing' && o.status !== 1 && o.status !== 2) return false;
+        if (stFilter === 'delivered' && o.status !== 5) return false;
+        if (q && !`${o.title} ${o.store} ${o.orderNumber} ${o.tracking}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById('ordersList').innerHTML = filteredOrders.length
+        ? filteredOrders.map(renderOrderCard).join('')
+        : `<div class="empty-box" style="grid-column:1/-1;"><h3>Žádné objednávky neodpovídají filtru</h3></div>`;
+
+      // Watchdog view
+      document.getElementById('watchdogList').innerHTML = state.watchdogs.length
+        ? state.watchdogs.map(renderWatchdogCard).join('')
+        : `<div class="empty-box" style="grid-column:1/-1;"><h3>Zatím nesledujete žádné ceny</h3><p>Klikněte na „+ Přidat produkt“ a vložte reálnou cenu a URL z e-shopu.</p></div>`;
+
+      // Warranties view
+      document.getElementById('warrantiesList').innerHTML = deliveredOrders.length
+        ? deliveredOrders.map(o => {
+            const deliv = o.deliveredDate || o.orderDate || today;
+            const retDeadline = addDaysIso(deliv, 14);
+            const retLeft = diffDays(today, retDeadline);
+            const warEnd = addMonthsIso(deliv, o.warrantyMonths || 24);
+            const warLeft = diffDays(today, warEnd);
+            return `
+              <article class="item-card">
+                <div class="item-top">
+                  <img class="thumb" src="${o.image || getFallbackThumb(o.title, o.store)}" alt="" />
+                  <div style="flex:1;">
+                    <div class="item-title">${escapeHtml(o.title)}</div>
+                    <div class="item-meta">${escapeHtml(o.store)} • Vyzvednuto: ${deliv}</div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  ${retLeft >= 0
+                    ? `<span class="badge badge-warn">14denní vrácení: zbývá ${retLeft} dní (do ${retDeadline})</span>`
+                    : `<span class="badge">14denní lhůta uplynula</span>`}
+                  ${warLeft >= 0
+                    ? `<span class="badge badge-ok">Záruka do ${warEnd} (${warLeft} dní)</span>`
+                    : `<span class="badge badge-danger">Po záruce (${warEnd})</span>`}
+                </div>
+                <div class="card-actions">
+                  <button class="btn btn-sm" onclick="downloadWarrantyIcs('${o.id}')">📅 Připomínka do kalendáře (.ics)</button>
+                  <button class="btn btn-sm" onclick="openOrderModal('${o.id}')">Upravit</button>
+                </div>
+              </article>
+            `;
+          }).join('')
+        : `<div class="empty-box" style="grid-column:1/-1;"><h3>Žádné vyzvednuté položky v záruce</h3><p>Jakmile zásilku označíte jako „Vyzvednuto“, automaticky se zde spustí odpočet 14 dnů na vrácení i 24měsíční záruky.</p></div>`;
+
+      // Shopping list
+      document.getElementById('shoppingList').innerHTML = state.shopping.length
+        ? state.shopping.map(s => `
+            <article class="item-card" style="opacity:${s.done ? '0.6' : '1'};">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;">
+                  <input type="checkbox" ${s.done ? 'checked' : ''} onchange="toggleShopping('${s.id}')" style="width:18px;height:18px;" />
+                  <span style="text-decoration:${s.done ? 'line-through' : 'none'};">${escapeHtml(s.title)}</span>
+                </label>
+                ${s.price > 0 ? `<strong>${formatCzk(s.price)}</strong>` : ''}
+              </div>
+              ${s.store ? `<div class="item-meta">Obchod: ${escapeHtml(s.store)}</div>` : ''}
+              <div class="card-actions">
+                <button class="btn btn-primary btn-sm" onclick="convertShoppingToOrder('${s.id}')">→ Převést na objednávku</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteShopping('${s.id}')">Smazat</button>
+              </div>
+            </article>
+          `).join('')
+        : `<div class="empty-box" style="grid-column:1/-1;"><h3>Nákupní seznam je prázdný</h3></div>`;
+
+      renderAnalytics();
+    }
+
+    function renderAnalytics() {
+      const period = document.getElementById('analyticsPeriod').value;
+      const today = todayIso();
+      const filtered = state.orders.filter(o => {
+        const d = o.orderDate || '';
+        if (!d) return period === 'all';
+        if (period === 'year') return d.startsWith(today.slice(0, 4));
+        if (period === 'month') return d.startsWith(today.slice(0, 7));
+        if (period === 'week') return diffDays(d, today) <= 7 && diffDays(d, today) >= 0;
+        return true;
+      });
+
+      const total = filtered.reduce((s, o) => s + toCzk(o.price, o.currency), 0);
+      const avg = filtered.length ? total / filtered.length : 0;
+
+      document.getElementById('analyticsKpis').innerHTML = `
+        <div class="card"><div class="kpi-label">Celkové výdaje</div><div class="kpi-value">${formatCzk(total)}</div></div>
+        <div class="card"><div class="kpi-label">Počet objednávek</div><div class="kpi-value">${filtered.length}</div></div>
+        <div class="card"><div class="kpi-label">Průměrná objednávka</div><div class="kpi-value">${formatCzk(avg)}</div></div>
+      `;
+
+      const byStore = {};
+      filtered.forEach(o => {
+        const k = o.store || 'Neznámý obchod';
+        if (!byStore[k]) byStore[k] = { count: 0, sum: 0 };
+        byStore[k].count++;
+        byStore[k].sum += toCzk(o.price, o.currency);
+      });
+
+      const rows = Object.entries(byStore).sort((a, b) => b[1].sum - a[1].sum);
+      document.getElementById('analyticsStoreTable').innerHTML = rows.length
+        ? rows.map(([store, v]) => `
+            <tr>
+              <td><strong>${escapeHtml(store)}</strong></td>
+              <td>${v.count}</td>
+              <td>${formatCzk(v.sum)}</td>
+              <td>${total > 0 ? Math.round((v.sum / total) * 100) : 0} %</td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="4" style="color:var(--text-muted);text-align:center;">Žádná data pro zvolené období</td></tr>`;
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `myshop-zaloha-${todayIso()}.json`;
+      a.click();
+    }
+
+    function importJsonBackup(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state = {
+            orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+            watchdogs: Array.isArray(parsed.watchdogs) ? parsed.watchdogs : [],
+            shopping: Array.isArray(parsed.shopping) ? parsed.shopping : []
+          };
+          persistState();
+          renderAll();
+          alert('Záloha byla úspěšně obnovena.');
+        } catch (err) {
+          alert('Neplatný JSON soubor: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('myshop_theme', next);
+      document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️' : '🌙';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // Init
+    (function init() {
+      const savedTheme = localStorage.getItem('myshop_theme');
+      if (savedTheme) {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.getElementById('themeBtn').textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+      }
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+      renderAll();
+      fetchCnbRates();
+      pullFromFirebase();
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) pullFromFirebase();
+      });
+      setInterval(pullFromFirebase, 60000);
+    })();
+  </script>
+</body>
+</html>
